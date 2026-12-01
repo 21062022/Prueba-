@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAZAEL MORENO · Panel</title>
+<style>
+  :root{
+    --bg:#05080c;
+    --panel:#0a0f15;
+    --panel-2:#0c1219;
+    --line:#1b2836;
+    --line-soft:#131d28;
+    --text:#dbe4ee;
+    --strong:#f1f6fb;
+    --muted:#7b8b9e;
+    --dim:#4e5f72;
+    --mint:#5fd0a8;
+    --mint-soft:rgba(95,208,168,.12);
+    --sky:#6aa8e8;
+    --sand:#c9a86a;
+    --red:#d97a8c;
+    --k:186px;
+    --barw:150px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(900px 520px at 50% -12%, rgba(48,86,110,.20), transparent 65%),
+      radial-gradient(700px 460px at 100% 110%, rgba(40,92,74,.12), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    -webkit-font-smoothing:antialiased;
+    display:grid;
+    place-items:center;
+    padding:44px 18px;
+  }
+  .shell{width:min(900px,100%)}
+
+  /* ── caja doble ── */
+  .panel{
+    position:relative;
+    background:linear-gradient(180deg,var(--panel-2),var(--panel) 55%);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:30px 34px 26px;
+    box-shadow:0 40px 90px -45px #000, inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  .panel::before{
+    content:"";position:absolute;inset:5px;border:1px solid var(--line-soft);
+    border-radius:3px;pointer-events:none;
+  }
+  .panel::after{
+    content:"";position:absolute;left:0;right:0;top:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(95,208,168,.45),transparent);
+    opacity:.7;
+  }
+
+  /* ── cabecera ── */
+  .head{text-align:center;padding:6px 0 12px;position:relative;z-index:1}
+  .head h1{
+    margin:0;font-size:clamp(14px,2.5vw,19px);font-weight:600;
+    letter-spacing:.24em;text-transform:uppercase;
+    background:linear-gradient(180deg,#ffffff,#a9bacb);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    white-space:nowrap;
+  }
+  .head p{
+    margin:9px 0 0;font-size:11px;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--mint);opacity:.85;
+  }
+  .tagline{
+    text-align:center;font-size:12px;letter-spacing:.12em;color:var(--muted);
+    padding:14px 0 6px;border-top:1px solid var(--line-soft);margin-top:16px;
+    display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .tagline b{color:var(--strong);font-weight:600;letter-spacing:.06em}
+  .tagline .sep{color:var(--dim)}
+  .tagline .rocket{filter:grayscale(.25);opacity:.9}
+
+  /* ── secciones ── */
+  section{margin-top:14px;position:relative;z-index:1}
+  .rule{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:12px;line-height:1;margin-bottom:2px}
+  .rule .g{font-size:13px;color:#2c3d4f;letter-spacing:0}
+  .rule .label{
+    font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--muted);font-weight:600;white-space:nowrap;
+  }
+  .rule .fill{flex:1;height:1px;background:linear-gradient(90deg,var(--line) 0%,var(--line-soft) 55%,transparent 100%)}
+  .rows{padding:4px 0 2px}
+  .row{
+    display:grid;align-items:center;gap:12px;
+    padding:7px 10px;border-radius:4px;font-size:13px;line-height:1.35;
+    transition:background .15s ease;
+  }
+  .row:hover{background:rgba(255,255,255,.022)}
+  .row.sys{grid-template-columns:var(--k) var(--barw) minmax(0,1fr)}
+  .row.plain{grid-template-columns:var(--k) minmax(0,1fr)}
+  .row.svc{grid-template-columns:var(--k) minmax(0,1fr) auto}
+  .row.auto{grid-template-columns:var(--k) minmax(0,1fr)}
+
+  .k{color:var(--muted);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v{color:var(--strong);font-variant-numeric:tabular-nums;letter-spacing:.01em;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;min-width:0}
+  .v b{font-weight:600;color:var(--strong)}
+  .v em{font-style:normal;color:var(--dim);font-size:11.5px;letter-spacing:.02em;white-space:nowrap}
+
+  /* barras de 10 celdas ── */
+  .bar{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;align-items:center}
+  .bar i{
+    display:block;height:9px;border-radius:1px;
+    background:#17222e;transition:background .45s ease, box-shadow .45s ease;
+  }
+  .bar i.on{background:var(--bar-color,var(--mint));box-shadow:0 0 8px -2px var(--bar-color,var(--mint))}
+
+  /* estados ── */
+  .state{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+  .state .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:#2a3846}
+  .state.on{color:#86dfc0}
+  .state.on .dot{background:var(--mint);box-shadow:0 0 0 3px var(--mint-soft),0 0 10px rgba(95,208,168,.5);animation:breathe 2.6s ease-in-out infinite}
+  .state.off{color:#6b7c8f}
+  .state.off .dot{background:transparent;border:1px solid #4a5b6e;box-shadow:none}
+  @keyframes breathe{0%,100%{opacity:1}50%{opacity:.55}}
+  .port{color:var(--dim);font-size:11.5px;letter-spacing:.03em;white-space:nowrap;justify-self:end;font-variant-numeric:tabular-nums}
+  .port b{color:#b9c9da;font-weight:600}
+
+  /* usuarios */
+  .stats{display:flex;align-items:center;gap:26px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);min-width:0}
+  .stats .num{color:var(--strong);font-weight:600;font-variant-numeric:tabular-nums}
+  .stats .item{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+  .stats .item .dot{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px rgba(95,208,168,.6)}
+  .stats .item .dot.off{background:#3b4a5b;box-shadow:none}
+  .stats .sep{color:#233140}
+
+  /* rendimiento */
+  .perf{color:var(--sand);font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+  .perf.off{color:#6b7c8f}
+
+  /* pie ── */
+  .foot{
+    display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+    margin-top:18px;padding-top:14px;border-top:1px solid var(--line-soft);
+    font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
+  }
+  .foot .live{display:inline-flex;align-items:center;gap:7px;color:#7fa896}
+  .foot .live .dot{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px rgba(95,208,168,.6);animation:breathe 2.6s ease-in-out infinite}
+  .foot .live.demo{color:var(--sand)}
+  .foot .live.demo .dot{background:var(--sand);box-shadow:0 0 8px rgba(201,168,106,.5)}
+  .foot .sync{font-variant-numeric:tabular-nums;color:#5d6f82}
+  .foot .sync.err{color:var(--red)}
+
+  @media (max-width:720px){
+    body{padding:22px 12px}
+    .panel{padding:24px 20px 20px}
+    :root{--k:132px;--barw:110px}
+    .row.sys{grid-template-columns:var(--k) minmax(0,1fr);row-gap:6px}
+    .row.sys .bar{grid-column:1 / -1;grid-row:2}
+    .row.sys .v{grid-column:2;grid-row:1;justify-content:flex-end;text-align:right}
+    .row.svc{grid-template-columns:var(--k) minmax(0,1fr) auto;gap:8px}
+    .stats{gap:14px}
+    .head h1{white-space:normal;letter-spacing:.16em;line-height:1.5}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <main class="panel">
+
+    <header class="head">
+      <h1>HAZAEL MORENO MULTI PROTOCOLOS</h1>
+      <p>INTERNET ILIMITADO PROTOCOL v1.3</p>
+    </header>
+
+    <div class="tagline">
+      <span class="rocket">🚀</span>
+      <span>TIGO Y CLARO NICARAGUA</span>
+      <span class="sep">•</span>
+      <span>IP: <b id="ip">—</b></span>
+      <span class="rocket">🚀</span>
+    </div>
+
+    <!-- SISTEMA -->
+    <section>
+      <div class="rule"><span class="g">┌─</span><span class="label">Sistema</span><span class="fill"></span></div>
+      <div class="rows">
+        <div class="row plain">
+          <span class="k">Tiempo activo</span>
+          <span class="v"><b id="uptime">—</b></span>
+        </div>
+        <div class="row sys">
+          <span class="k">CPU</span>
+          <span class="bar" id="cpuBar" style="--bar-color:var(--mint)"></span>
+          <span class="v"><b id="cpuPct">0%</b><em>carga <span id="load">0.00</span> • <span id="cores">1</span> núcleo(s)</em></span>
+        </div>
+        <div class="row sys">
+          <span class="k">Memoria RAM</span>
+          <span class="bar" id="ramBar" style="--bar-color:var(--sky)"></span>
+          <span class="v"><b id="ramPct">0%</b><em><span id="ramUse">0</span>/<span id="ramTot">0</span> MB</em></span>
+        </div>
+        <div class="row sys">
+          <span class="k">Disco</span>
+          <span class="bar" id="diskBar" style="--bar-color:var(--sand)"></span>
+          <span class="v"><b id="diskPct">0%</b><em><span id="diskUse">0</span>/<span id="diskTot">0</span> GB</em></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICIOS -->
+    <section>
+      <div class="rule"><span class="g">├─</span><span class="label">Servicios</span><span class="fill"></span></div>
+      <div class="rows">
+        <div class="row svc">
+          <span class="k">BHTTP</span>
+          <span class="state" id="bhttpState"><i class="dot"></i><span>—</span></span>
+          <span class="port">Puerto <b id="bhttpPort">—</b></span>
+        </div>
+        <div class="row svc">
+          <span class="k">SSH backend</span>
+          <span class="state" id="sshState"><i class="dot"></i><span>—</span></span>
+          <span class="port">Puerto <b id="sshPort">—</b></span>
+        </div>
+        <div class="row svc">
+          <span class="k">WebSocket SSH</span>
+          <span class="state" id="wsState"><i class="dot"></i><span>—</span></span>
+          <span class="port">Puerto <b id="wsPort">—</b></span>
+        </div>
+        <div class="row svc">
+          <span class="k">HCR Plain</span>
+          <span class="state" id="hcrState"><i class="dot"></i><span>—</span></span>
+          <span class="port">Puertos <b id="hcrPort">—</b></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- USUARIOS -->
+    <section>
+      <div class="rule"><span class="g">├─</span><span class="label">Usuarios</span><span class="fill"></span></div>
+      <div class="rows">
+        <div class="row plain">
+          <span class="k">Registrados</span>
+          <span class="stats">
+            <span class="num" id="uReg">0</span>
+            <span class="sep">|</span>
+            <span class="item"><i class="dot" id="onDot"></i> En línea: <span class="num" id="uOn">0</span></span>
+            <span class="sep">|</span>
+            <span class="item">📱 Dispositivos: <span class="num" id="uDev">0</span></span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTOMATIZACIÓN -->
+    <section>
+      <div class="rule"><span class="g">├─</span><span class="label">Automatización</span><span class="fill"></span></div>
+      <div class="rows">
+        <div class="row auto">
+          <span class="k">Auto inicio</span>
+          <span class="state" id="autostart"><i class="dot"></i><span>—</span></span>
+        </div>
+        <div class="row auto">
+          <span class="k">Auto optimización</span>
+          <span class="state" id="cron"><i class="dot"></i><span>—</span></span>
+        </div>
+        <div class="row auto">
+          <span class="k">Rendimiento red</span>
+          <span class="perf" id="perf">—</span>
+        </div>
+      </div>
+      <div class="rule" style="margin-top:6px"><span class="g">└─</span><span class="fill"></span></div>
+    </section>
+
+    <div class="foot">
+      <span class="live" id="liveState"><i class="dot"></i><span>En vivo</span></span>
+      <span class="sync" id="sync">—</span>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const API = window.PANEL_API || "/api/status";
+  const fmt = (n) => Number(n || 0).toLocaleString("es-ES");
+
+  const DEMO = {
+    host: { ip: "2.26.161.69" },
+    uptime: { seconds: 3300 },
+    cpu: { percent: 0, load: 0.15, cores: 1 },
+    ram: { percent: 35, used_mb: 715, total_mb: 1987 },
+    disk: { percent: 15, used_gb: 2.8, total_gb: 20 },
+    services: [
+      { id: "bhttp", active: true, port: "8443" },
+      { id: "ssh", active: true, port: "22" },
+      { id: "ws", active: true, port: "8080" },
+      { id: "hcr", active: false, port: "" }
+    ],
+    users: { registered: 3, online: 0, devices: 0 },
+    automation: { autostart: true, cron: false, perf: "Velocidad pura" },
+    updated: Math.floor(Date.now() / 1000)
+  };
+
+  function bars(el){
+    if (!el || el.children.length) return el;
+    for (let i = 0; i < 10; i++) el.appendChild(document.createElement("i"));
+    return el;
+  }
+  function setBar(el, pct){
+    bars(el);
+    const filled = Math.max(0, Math.min(10, Math.round(Number(pct || 0) / 10)));
+    Array.prototype.forEach.call(el.children, (cell, i) => {
+      cell.classList.toggle("on", i < filled);
+    });
+  }
+  function uptime(sec){
+    sec = Number(sec) || 0;
+    const d = Math.floor(sec / 86400);
+    const h = Math.floor((sec % 86400) / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    if (d > 0) return d + " d " + h + " h";
+    if (h > 0) return h + " h " + m + " min";
+    return m + " min";
+  }
+  function setState(el, on, onText, offText){
+    el.classList.toggle("on", !!on);
+    el.classList.toggle("off", !on);
+    const span = el.querySelector("span");
+    if (span) span.textContent = on ? (onText || "Activo") : (offText || "Detenido");
+  }
+  function gb(n){
+    n = Number(n) || 0;
+    return (n >= 10 ? n.toFixed(0) : n.toFixed(1)) + "G";
+  }
+
+  function render(d){
+    $("ip").textContent = (d.host && d.host.ip) || "—";
+    $("uptime").textContent = uptime(d.uptime.seconds);
+
+    $("cpuPct").textContent = fmt(d.cpu.percent) + "%";
+    $("load").textContent = Number(d.cpu.load).toFixed(2);
+    $("cores").textContent = fmt(d.cpu.cores);
+    setBar($("cpuBar"), d.cpu.percent);
+
+    $("ramPct").textContent = fmt(d.ram.percent) + "%";
+    $("ramUse").textContent = fmt(d.ram.used_mb);
+    $("ramTot").textContent = fmt(d.ram.total_mb);
+    setBar($("ramBar"), d.ram.percent);
+
+    $("diskPct").textContent = fmt(d.disk.percent) + "%";
+    $("diskUse").textContent = gb(d.disk.used_gb);
+    $("diskTot").textContent = gb(d.disk.total_gb);
+    setBar($("diskBar"), d.disk.percent);
+
+    d.services.forEach((s) => {
+      if (s.id === "hcr"){
+        setState($("hcrState"), s.active, "Activo", "Detenido");
+        $("hcrPort").textContent = s.active && s.port ? s.port : "Ninguno";
+        return;
+      }
+      if (s.id === "ssh"){
+        setState($("sshState"), s.active, "Activo", "Detenido");
+        $("sshPort").textContent = s.port || "22";
+        return;
+      }
+      if (s.id === "bhttp"){
+        setState($("bhttpState"), s.active, "Activo", "Detenido");
+        $("bhttpPort").textContent = s.port || "—";
+      }
+      if (s.id === "ws"){
+        setState($("wsState"), s.active, "Activo", "Detenido");
+        $("wsPort").textContent = s.port || "—";
+      }
+    });
+
+    $("uReg").textContent = fmt(d.users.registered);
+    $("uOn").textContent = fmt(d.users.online);
+    $("uDev").textContent = fmt(d.users.devices);
+    $("onDot").classList.toggle("off", Number(d.users.online) === 0);
+
+    setState($("autostart"), d.automation.autostart, "Activado", "Desactivado");
+    setState($("cron"), d.automation.cron, "Activado", "Desactivado");
+
+    const perf = (d.automation.perf || "Apagado");
+    $("perf").textContent = perf.toUpperCase();
+    $("perf").classList.toggle("off", perf.toLowerCase() === "apagado");
+
+    $("liveState").classList.remove("demo");
+    $("liveState").querySelector("span").textContent = "En vivo";
+    $("sync").textContent = new Date(d.updated * 1000).toLocaleTimeString("es-ES");
+    $("sync").classList.remove("err");
+  }
+
+  function demo(reason){
+    render(DEMO);
+    $("liveState").classList.add("demo");
+    $("liveState").querySelector("span").textContent = "Demo";
+    $("sync").textContent = reason || "sin conexión";
+    $("sync").classList.add("err");
+  }
+
+  async function tick(){
+    try {
+      const res = await fetch(API, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      render(await res.json());
+    } catch (err){
+      demo("sin conexión");
+    }
+  }
+
+  tick();
+  setInterval(tick, 2000);
+})();
+</script>
+</body>
+</html>
